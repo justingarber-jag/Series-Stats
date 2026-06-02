@@ -353,10 +353,10 @@ cat(Player, "'s slash line ", VorAT, Opponent, ": ", BBformat(BA), "/", BBformat
 
 # Calculates the OPS for the player for the series
 OPS <- OBP + SLG
-cat(Player, "'s OPS ", VorAT, Opponent, ": ", BBformat(OPS), "\n", sep = "")
 
 # Calculates the OPS+ for the player for the series
 YearColumn <- as.character(Season)
+OPSplus <- round(100 * ((OBP/MLB_yrly_avgs$OBP[RowSeason] + SLG/MLB_yrly_avgs$SLG[RowSeason] - 1) * 100)/ ParkFactor)
 if(!(Team %in% Park_Factors$Team) || !(YearColumn %in% names (Park_Factors))){
   cat(Player, "'s OPS ", VorAT, Opponent, ": ", BBformat(OPS), "\n", sep = "")
 } else {
@@ -365,11 +365,11 @@ if(!(Team %in% Park_Factors$Team) || !(YearColumn %in% names (Park_Factors))){
 if(is.na(ParkFactor)){
   cat(Player, "'s OPS ", VorAT, Opponent, ": ", BBformat(OPS), "\n", sep = "")
 } else {
-  OPSplus <- round(100 * ((OBP/MLB_yrly_avgs$OBP[RowSeason] + SLG/MLB_yrly_avgs$SLG[RowSeason] - 1) * 100)/ ParkFactor)
-  cat(Player, " had a ", BBformat(OPS), " ", VorAT, Opponent, " ", " with a ", OPSplus, " OPS+", "\n", sep = "")
+  cat(Player, " had a ", BBformat(OPS), " OPS ", VorAT, Opponent, " with a ", OPSplus, " OPS+", "\n", sep = "")
 }
 
 # Respective season weights for wOBA
+wOBALeauge = wOBA_FIP_constants$wOBA[RowSeason]
 wOBAScale = wOBA_FIP_constants$wOBAScale[RowSeason]
 wBB = wOBA_FIP_constants$wBB[RowSeason]
 wHBP = wOBA_FIP_constants$wHBP[RowSeason]
@@ -377,6 +377,7 @@ w1B = wOBA_FIP_constants$w1B[RowSeason]
 w2B = wOBA_FIP_constants$w2B[RowSeason]	
 w3B = wOBA_FIP_constants$w3B[RowSeason]
 wHR = wOBA_FIP_constants$wHR[RowSeason]
+LeagueRperPA = wOBA_FIP_constants$`R/PA`[RowSeason]
 
 # Calculates the wOBA for the player for the series
 wOBA <- ((TotalBBs * wBB) + (TotalHBPs * wHBP) + (TotalSingles * w1B) + (TotalDoubles * w2B) + (TotalTriples * w3B) + (TotalHRs * wHR)) / (TotalABs + TotalBBs + TotalHBPs + TotalSFs)
@@ -388,6 +389,22 @@ ClosestRating <- which.min(abs(wOBA - ThumbValues))
 PlayerRating <- ThumbRatings[ClosestRating]
 cat(Player, " was ", PlayerRating, " ", VorAT, Opponent, ", with a wOBA of ", BBformat(wOBA), "\n", sep = "")
 
+# Calculates the wRC for the player for the series
+# wRC = (((wOBA-League wOBA)/wOBA Scale)+(League R/PA))*PA
+wRC <- round((((wOBA - wOBALeauge) / wOBAScale) + LeagueRperPA) * TotalPAs)
+cat(Player, "'s wRC ", VorAT, Opponent, ": ", wRC, "\n", sep = "")
 
+# Calculates the wRC+ for the player for the series
+wRCplus <- round((((((wOBA - wOBALeauge) / wOBAScale) + LeagueRperPA) + (LeagueRperPA - ((ParkFactor / 100) * LeagueRperPA))) / LeagueRperPA ) * 100)
+if(!(Team %in% Park_Factors$Team) || !(YearColumn %in% names (Park_Factors))){
+  cat(Player, "'s wRC ", VorAT, Opponent, ": ", wRC, "\n", sep = "")
+} else {
+  ParkFactor <- Park_Factors[[YearColumn]][Park_Factors$Team == Team]
+}
+if(is.na(ParkFactor)){
+  cat(Player, "'s wRC ", VorAT, Opponent, ": ", wRC, "\n", sep = "")
+} else {
+  cat(Player, " had a ", wRC, " wRC ", VorAT, Opponent, " with a ", wRCplus, " wRC+", "\n", sep = "")
+}
 
-# wRC, wRC+, and maybe WAR?
+#maybe WAR?
