@@ -1,7 +1,8 @@
 # Series-Stats
 
 Overview
-* This repository contains a statistical model built in R designed to track and analyze event-level plate appearance data. 
+* This repository contains a statistical model built in R designed to track and analyze event-level plate appearance data.
+* Table data via FanGraphs Baseball & Baseball Reference
 
 Features
 * Calculates BA, OBP, SLG%, OPS, and wOBA for a specific player over the course of a series.
